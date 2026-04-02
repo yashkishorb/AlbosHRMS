@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Employees{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="font-display font-bold text-2xl" style="letter-spacing:-.02em;">Employees</h1>
+      <p class="text-sm mt-1" style="color:var(--muted);">{{ total_count }} employee{{ total_count|pluralize }} found</p>
+    </div>
+    <a href="{% url 'employee_add' %}" class="btn-primary">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      Add Employee
+    </a>
+  </div>
+
+  <!-- Filters -->
+  <form method="get" class="card p-4 mb-5 flex items-center gap-3">
+    <svg width="16" height="16" fill="none" stroke="var(--muted)" stroke-width="2" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </svg>
+    <input type="text" name="q" value="{{ search_query }}" placeholder="Search by name, email or position…"
+           class="form-input" style="max-width: 320px;" />
+    <select name="dept" class="form-input" style="max-width: 200px;">
+      <option value="">All Departments</option>
+      {% for dept in departments %}
+        <option value="{{ dept.name }}" {% if dept_filter == dept.name %}selected{% endif %}>{{ dept.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn-primary">Filter</button>
+    {% if search_query or dept_filter %}
+      <a href="{% url 'employee_list' %}" class="text-sm font-medium" style="color:var(--muted);">Clear</a>
+    {% endif %}
+  </form>
+
+  <!-- Table -->
+  <div class="card overflow-hidden">
+    {% if employees %}
+    <table class="w-full">
+      <thead>
+        <tr style="background:#f9fafb; border-bottom:1px solid var(--border);">
+          <th class="text-left px-6 py-3 font-mono text-xs" style="color:var(--muted);letter-spacing:.06em;">NAME</th>
+          <th class="text-left px-6 py-3 font-mono text-xs" style="color:var(--muted);letter-spacing:.06em;">DEPARTMENT</th>
+          <th class="text-left px-6 py-3 font-mono text-xs" style="color:var(--muted);letter-spacing:.06em;">POSITION</th>
+          <th class="text-left px-6 py-3 font-mono text-xs" style="color:var(--muted);letter-spacing:.06em;">FINGERPRINT ID</th>
+          <th class="text-left px-6 py-3 font-mono text-xs" style="color:var(--muted);letter-spacing:.06em;">STATUS</th>
+          <th class="text-left px-6 py-3 font-mono text-xs" style="color:var(--muted);letter-spacing:.06em;">ACTIONS</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for emp in employees %}
+        <tr class="table-row">
+          <td class="px-6 py-4">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full flex items-center justify-center font-display font-bold text-sm text-white flex-shrink-0"
+                   style="background: var(--brand);">{{ emp.name|first|upper }}</div>
+              <div>
+                <a href="{% url 'employee_detail' emp.pk %}" class="font-semibold text-sm hover:underline" style="color:var(--brand);">
+                  {{ emp.name }}
+                </a>
+                <p class="text-xs" style="color:var(--muted);">{{ emp.email }}</p>
+              </div>
+            </div>
+          </td>
+          <td class="px-6 py-4 text-sm">{{ emp.department.name|default:"—" }}</td>
+          <td class="px-6 py-4 text-sm" style="color:var(--muted);">{{ emp.position }}</td>
+          <td class="px-6 py-4">
+            <span class="font-mono text-sm px-2 py-1 rounded" style="background:var(--brand-light);color:var(--brand);">
+              #{{ emp.fingerprint_id }}
+            </span>
+          </td>
+          <td class="px-6 py-4">
+            {% if emp.is_active %}
+              <span class="badge badge-in">ACTIVE</span>
+            {% else %}
+              <span class="badge" style="background:#f3f4f6;color:#6b7280;">INACTIVE</span>
+            {% endif %}
+          </td>
+          <td class="px-6 py-4">
+            <div class="flex items-center gap-2">
+              <a href="{% url 'employee_detail' emp.pk %}"
+                 class="text-xs font-semibold px-3 py-1.5 rounded-lg transition-all"
+                 style="background:var(--brand-light);color:var(--brand);">View</a>
+              <a href="{% url 'employee_edit' emp.pk %}"
+                 class="text-xs font-semibold px-3 py-1.5 rounded-lg transition-all"
+                 style="background:#f0fdf4;color:#166534;">Edit</a>
+              <a href="{% url 'employee_delete' emp.pk %}"
+                 class="text-xs font-semibold px-3 py-1.5 rounded-lg transition-all"
+                 style="background:#fef2f2;color:#991b1b;">Delete</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="text-center py-16" style="color:var(--muted);">
+      <svg class="mx-auto mb-3" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+      <p class="font-medium">No employees found</p>
+      {% if search_query %}<p class="text-sm mt-1">Try a different search term.</p>
+      {% else %}<a href="{% url 'employee_add' %}" class="btn-primary mt-4 inline-flex">Add First Employee</a>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

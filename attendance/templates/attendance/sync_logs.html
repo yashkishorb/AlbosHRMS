@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Sync History{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="font-display font-bold text-2xl" style="letter-spacing:-.02em;">Sync History</h1>
+      <p class="text-sm mt-1" style="color:var(--muted);">Last 50 sync operations from the biometric device</p>
+    </div>
+    <a href="{% url 'dashboard' %}" class="text-sm font-medium" style="color:var(--brand);">← Dashboard</a>
+  </div>
+
+  <div class="card overflow-hidden">
+    {% if logs %}
+    <table class="w-full">
+      <thead>
+        <tr style="background:#f9fafb; border-bottom:1px solid var(--border);">
+          <th class="text-left px-6 py-3 font-mono text-xs" style="color:var(--muted);letter-spacing:.06em;">SYNCED AT</th>
+          <th class="text-left px-6 py-3 font-mono text-xs" style="color:var(--muted);letter-spacing:.06em;">STATUS</th>
+          <th class="text-left px-6 py-3 font-mono text-xs" style="color:var(--muted);letter-spacing:.06em;">FETCHED</th>
+          <th class="text-left px-6 py-3 font-mono text-xs" style="color:var(--muted);letter-spacing:.06em;">INSERTED</th>
+          <th class="text-left px-6 py-3 font-mono text-xs" style="color:var(--muted);letter-spacing:.06em;">SKIPPED</th>
+          <th class="text-left px-6 py-3 font-mono text-xs" style="color:var(--muted);letter-spacing:.06em;">DEVICE IP</th>
+          <th class="text-left px-6 py-3 font-mono text-xs" style="color:var(--muted);letter-spacing:.06em;">NOTES</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr class="table-row">
+          <td class="px-6 py-3 font-mono text-sm">{{ log.synced_at|date:"d M Y H:i" }}</td>
+          <td class="px-6 py-3">
+            {% if log.status == 'success' %}
+              <span class="badge badge-in">SUCCESS</span>
+            {% elif log.status == 'partial' %}
+              <span class="badge badge-out">PARTIAL</span>
+            {% else %}
+              <span class="badge" style="background:#fee2e2;color:#b91c1c;">FAILED</span>
+            {% endif %}
+          </td>
+          <td class="px-6 py-3 font-mono text-sm font-bold">{{ log.records_fetched }}</td>
+          <td class="px-6 py-3 font-mono text-sm" style="color:#16a34a;font-weight:600;">+{{ log.records_inserted }}</td>
+          <td class="px-6 py-3 font-mono text-sm" style="color:var(--muted);">{{ log.records_skipped }}</td>
+          <td class="px-6 py-3 font-mono text-xs" style="color:var(--muted);">{{ log.device_ip }}</td>
+          <td class="px-6 py-3 text-xs" style="color:var(--muted);max-width:200px;">
+            {% if log.error_message %}
+              <span style="color:#b91c1c;">{{ log.error_message|truncatechars:80 }}</span>
+            {% else %}—{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="text-center py-12" style="color:var(--muted);">
+      <p class="font-medium">No sync history yet.</p>
+      <p class="text-sm mt-1">Go to the dashboard and click <strong>Sync Attendance</strong>.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="fade-in max-w-2xl">
+
+  <!-- Breadcrumb -->
+  <div class="flex items-center gap-2 text-sm mb-6" style="color:var(--muted);">
+    <a href="{% url 'employee_list' %}" style="color:var(--brand);">Employees</a>
+    <span>›</span>
+    <span>{{ title }}</span>
+  </div>
+
+  <div class="card p-8">
+    <h1 class="font-display font-bold text-2xl mb-1" style="letter-spacing:-.02em;">{{ title }}</h1>
+    <p class="text-sm mb-7" style="color:var(--muted);">
+      {% if action == 'Add' %}Fill in the details to register a new employee.
+      {% else %}Update the employee information below.{% endif %}
+    </p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <!-- Error summary -->
+      {% if form.errors %}
+      <div class="mb-5 p-4 rounded-xl text-sm" style="background:#fee2e2;color:#991b1b;border:1px solid #fecaca;border-radius:12px;">
+        <p class="font-semibold mb-1">Please fix the following errors:</p>
+        {% for field in form %}
+          {% for error in field.errors %}
+            <p>• {{ field.label }}: {{ error }}</p>
+          {% endfor %}
+        {% endfor %}
+        {% for error in form.non_field_errors %}
+          <p>• {{ error }}</p>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="grid grid-cols-2 gap-5">
+
+        <!-- Name -->
+        <div class="col-span-2">
+          <label class="block font-mono text-xs font-medium mb-1.5" style="color:var(--muted);letter-spacing:.06em;">
+            FULL NAME <span style="color:var(--accent);">*</span>
+          </label>
+          <input type="text" name="name" value="{{ form.name.value|default:'' }}"
+                 class="form-input {% if form.name.errors %}border-red-400{% endif %}"
+                 placeholder="e.g. Rahul Sharma" required />
+        </div>
+
+        <!-- Email -->
+        <div>
+          <label class="block font-mono text-xs font-medium mb-1.5" style="color:var(--muted);letter-spacing:.06em;">
+            EMAIL ADDRESS <span style="color:var(--accent);">*</span>
+          </label>
+          <input type="email" name="email" value="{{ form.email.value|default:'' }}"
+                 class="form-input {% if form.email.errors %}border-red-400{% endif %}"
+                 placeholder="rahul@company.com" required />
+        </div>
+
+        <!-- Phone -->
+        <div>
+          <label class="block font-mono text-xs font-medium mb-1.5" style="color:var(--muted);letter-spacing:.06em;">PHONE</label>
+          <input type="text" name="phone" value="{{ form.phone.value|default:'' }}"
+                 class="form-input" placeholder="+91 9876543210" />
+        </div>
+
+        <!-- Department -->
+        <div>
+          <label class="block font-mono text-xs font-medium mb-1.5" style="color:var(--muted);letter-spacing:.06em;">DEPARTMENT</label>
+          <input type="text" name="department_name"
+                 value="{{ form.department_name.value|default:'' }}"
+                 class="form-input" placeholder="e.g. Engineering"
+                 list="dept-list" autocomplete="off" />
+          <datalist id="dept-list">
+            {% for dept in departments %}
+              <option value="{{ dept.name }}">
+            {% endfor %}
+          </datalist>
+        </div>
+
+        <!-- Position -->
+        <div>
+          <label class="block font-mono text-xs font-medium mb-1.5" style="color:var(--muted);letter-spacing:.06em;">
+            POSITION <span style="color:var(--accent);">*</span>
+          </label>
+          <input type="text" name="position" value="{{ form.position.value|default:'' }}"
+                 class="form-input {% if form.position.errors %}border-red-400{% endif %}"
+                 placeholder="e.g. Software Engineer" required />
+        </div>
+
+        <!-- Fingerprint ID -->
+        <div class="col-span-2">
+          <label class="block font-mono text-xs font-medium mb-1.5" style="color:var(--muted);letter-spacing:.06em;">
+            FINGERPRINT ID (DEVICE USER ID) <span style="color:var(--accent);">*</span>
+          </label>
+          <input type="number" name="fingerprint_id"
+                 value="{{ form.fingerprint_id.value|default:'' }}"
+                 class="form-input {% if form.fingerprint_id.errors %}border-red-400{% endif %}"
+                 placeholder="e.g. 23" min="1" required />
+          <p class="text-xs mt-1.5" style="color:var(--muted);">
+            This must match the <strong>User ID</strong> registered on the biometric device (S-B8CB).
+            Check the device's user list to find the correct ID.
+          </p>
+        </div>
+
+        <!-- Active status (edit only) -->
+        {% if action == 'Update' %}
+        <div class="col-span-2 flex items-center gap-3">
+          <input type="checkbox" name="is_active" id="is_active"
+                 {% if form.is_active.value %}checked{% endif %}
+                 class="w-4 h-4 rounded" style="accent-color: var(--brand);" />
+          <label for="is_active" class="text-sm font-medium">Employee is active</label>
+        </div>
+        {% endif %}
+
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-3 mt-8 pt-6" style="border-top:1px solid var(--border);">
+        <button type="submit" class="btn-primary">
+          {% if action == 'Add' %}
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          Add Employee
+          {% else %}
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Update Employee
+          {% endif %}
+        </button>
+        <a href="{% url 'employee_list' %}"
+           class="px-5 py-2 rounded-lg text-sm font-semibold transition-all"
+           style="border:1.5px solid var(--border);color:var(--muted);">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+</div>
+{% endblock %}

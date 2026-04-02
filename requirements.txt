@@ -1,0 +1,4 @@
+Django==4.2.11
+mysqlclient==2.2.4
+pyzk==0.9
+python-dateutil==2.9.0

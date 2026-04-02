@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ employee.name }} — Attendance History{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+
+  <div class="flex items-center gap-2 text-sm mb-6" style="color:var(--muted);">
+    <a href="{% url 'employee_list' %}" style="color:var(--brand);">Employees</a>
+    <span>›</span>
+    <a href="{% url 'employee_detail' employee.pk %}" style="color:var(--brand);">{{ employee.name }}</a>
+    <span>›</span>
+    <span>Attendance History</span>
+  </div>
+
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="font-display font-bold text-2xl" style="letter-spacing:-.02em;">Attendance History</h1>
+      <p class="text-sm mt-1" style="color:var(--muted);">{{ employee.name }} · Last {{ days_back }} days</p>
+    </div>
+    <div class="flex gap-2">
+      {% for days, label in days_options %}
+      <a href="?days={{ days }}"
+         class="text-xs font-mono px-3 py-1.5 rounded-lg border transition-all"
+         style="{% if days_back == days %}background:var(--brand);color:white;border-color:var(--brand);{% else %}border-color:var(--border);color:var(--muted);background:white;{% endif %}">
+        {{ label }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card overflow-hidden">
+    {% if logs %}
+    <table class="w-full">
+      <thead>
+        <tr style="background:#f9fafb; border-bottom:1px solid var(--border);">
+          <th class="text-left px-6 py-3 font-mono text-xs" style="color:var(--muted);letter-spacing:.06em;">DATE</th>
+          <th class="text-left px-6 py-3 font-mono text-xs" style="color:var(--muted);letter-spacing:.06em;">DAY</th>
+          <th class="text-left px-6 py-3 font-mono text-xs" style="color:var(--muted);letter-spacing:.06em;">TIME</th>
+          <th class="text-left px-6 py-3 font-mono text-xs" style="color:var(--muted);letter-spacing:.06em;">STATUS</th>
+          <th class="text-left px-6 py-3 font-mono text-xs" style="color:var(--muted);letter-spacing:.06em;">DEVICE</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr class="table-row">
+          <td class="px-6 py-3 font-mono text-sm">{{ log.timestamp|date:"d M Y" }}</td>
+          <td class="px-6 py-3 text-sm" style="color:var(--muted);">{{ log.timestamp|date:"l" }}</td>
+          <td class="px-6 py-3 font-mono text-sm font-bold">{{ log.timestamp|date:"H:i:s" }}</td>
+          <td class="px-6 py-3">
+            {% if log.status == 'check-in' %}<span class="badge badge-in">CHECK IN</span>
+            {% elif log.status == 'check-out' %}<span class="badge badge-out">CHECK OUT</span>
+            {% else %}<span class="badge badge-break">{{ log.status|upper }}</span>{% endif %}
+          </td>
+          <td class="px-6 py-3 font-mono text-xs" style="color:var(--muted);">{{ log.device_id }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="text-center py-12" style="color:var(--muted);">
+      <p class="font-medium">No records in the last {{ days_back }} days.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
